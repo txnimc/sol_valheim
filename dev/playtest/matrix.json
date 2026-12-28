@@ -1,0 +1,17 @@
+{
+  "tiers": {
+    "quick": [
+      {"targets": ["1.19.2-fabric"], "mode": "server", "script": "server/smoke.txt"}
+    ],
+    "servers": [
+      {"targets": "all", "mode": "server", "script": "server/smoke.txt"}
+    ],
+    "food": [
+      {"targets": "all", "mode": "client", "script": "client/food.txt"}
+    ],
+    "full": [
+      {"targets": "all", "mode": "server", "script": "server/smoke.txt"},
+      {"targets": "all", "mode": "client", "script": "client/food.txt"}
+    ]
+  }
+}

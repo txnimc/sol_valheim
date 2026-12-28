@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "${id}",
+  "version": "${version}",
+  "name": "${name}",
+  "description": "${description}",
+  "authors": ["${author}"],
+  "contact": { "homepage": "${homepage}" },
+  "license": "${license}",
+  "icon": "assets/sol_valheim/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["vice.sol_valheim.platform.fabric.FabricEntry"],
+    "client": ["vice.sol_valheim.platform.fabric.FabricClientEntry"]
+  },
+  "mixins": ["sol_valheim.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${fabric_loader}",
+    "minecraft": "${mc_range}",
+    "java": ">=${java}",
+    "fabric": "*",
+    "cloth-config2": "*"
+  }
+}

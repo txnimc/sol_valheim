@@ -1,0 +1,61 @@
+{
+  "about": "The legacy branch: Minecraft 1.19.2, 1.18.2 and 1.16.5, Fabric and Forge. The files every mod made from this template keeps identical to it. sync_template.py in the create-minecraft-mod skill updates them in a mod. Raise version and add a changes entry whenever one of them changes.",
+  "version": 11,
+  "owned": [
+    "buildSrc/**",
+    "build.fabric-remap.gradle.kts",
+    "build.forge-loom.gradle.kts",
+    "build.forge-legacy.gradle.kts",
+    "settings.gradle.kts",
+    "stonecutter.gradle.kts",
+    "gradlew",
+    "gradlew.bat",
+    "gradle/**",
+    ".gitattributes",
+    "dev/playtest/playtest.py",
+    "dev/playtest/README.md",
+    "dev/stubs/README.md"
+  ],
+  "changes": [
+    {
+      "version": 2,
+      "note": "Template files are now fixed per mod. Other mods are declared in versions/<target>/gradle.properties (deps.compile_mods, deps.dev_mods; Forge 1.20.1 too) and anything else mod-specific goes in mod.gradle.kts. A mod coming from version 1 must move its own buildscript edits there."
+    },
+    {
+      "version": 3,
+      "note": "New deps.dev_mods_client: dev-run mods for runClient only. Move client-only mods (Sodium) there from deps.dev_mods so dedicated-server runs and server playtests start without them."
+    },
+    {
+      "version": 4,
+      "note": "The playtest harness is the Comparator mod now (deps.comparator in gradle.properties; publish it with publishToMavenLocal in the comparator project). In a mod coming from version 3: delete src/main/java/<package>/playtest, src/test/java/<package>/playtest and the PlaytestBoot.init() call, move the PlaytestChecks.register calls to src/playtest/java/<package>/playtest/Checks.java (a CheckSet, registering with ol1v3.comparator.api.Checks), and remove mixin/client/MinecraftMixin (and its mixins.json entry) unless the mod added its own logic to it. playtest.py: the window is shown without focus by default; --hide replaces --show. Fletching Table: mixins are registered at build time, so empty the mixins/client lists in src/main/resources/<id>.mixins.json and delete per-target copies of that file that only differed in their lists (mixins.client in gradle.properties names client packages other than mixin/client; mixins.auto=false keeps hand-written lists). An access widener at src/main/resources/<id>.accesswidener now works on every loader. playtest.py: one Gradle call builds all targets of a run, the games are started from versions/<target>/build/playtest/*.launch.json without Gradle, and a matrix runs 4 at a time (--jobs N)."
+    },
+    {
+      "version": 5,
+      "note": "Playtest runner puts each side's dev mods in run/mods itself (client-only mods were missing from parallel client runs). mixins.client=* for a mod whose mixins are all client-only. A matrix client job can ask for a new world with \"fresh\": true. The renames pass now also runs for the playtest sources of older targets."
+    },
+    {
+      "version": 6,
+      "note": "Minecraft 26.4: Gradle 9.8.2, Loom 1.19.7 and ModDevGradle 2.0.150, which 26.4 needs. The newest targets are 26.4-fabric and 26.4-neoforge in place of 26.3 (rename versions/26.3-<loader> to versions/26.4-<loader>, update the target list and the active target, set deps.fabric_loader=0.20.1, deps.neoforge and deps.pack_format=104, and the target names in dev/playtest/matrix.json). playtest.py matrix --only 26.4 runs a tier for some targets only."
+    },
+    {
+      "version": 7,
+      "note": "Minecraft 26.4.1 replaces 26.4: the newest targets are 26.4.1-fabric and 26.4.1-neoforge (rename versions/26.4-<loader> to versions/26.4.1-<loader>, update the target list, the active target and dev/playtest/matrix.json, set deps.neoforge=26.4.1.0-beta and Fabric API 0.169.5+26.4.1). _tools/retarget_2641.py does it for a mod."
+    },
+    {
+      "version": 8,
+      "note": "playtest.py no longer waits out its timeout for a client that cannot finish: a game that reports a crash or a failed start and stays open (the loader's error window) is stopped after 20 s, one that has not reached the test world after --boot-timeout is stopped, and the defaults are 300 s to boot (was 1800) and 900 s for a client run (was 2400). Nothing to do in a mod; a script that really runs longer than 15 minutes needs --timeout or \"timeout\" in its matrix job."
+    },
+    {
+      "version": 9,
+      "note": "Comparator 0.2.0 (set deps.comparator=0.2.0 in gradle.properties; publish it with publishToMavenLocal in the comparator project first, the playtest runner needs it for the new steps). Scripts can wait until something is ready instead of a fixed time, record clips and measure performance windows with budgets and baselines (Spark is added to those dev runs by itself); playtest.py live keeps one game open and swaps changed classes into it. Existing scripts keep working; no source changes needed. dev/playtest/baseline/ is meant to be committed."
+    },
+    {
+      "version": 10,
+      "note": "playtest.py: a performance window called warmup is run but not reported, compared or put in a baseline. Begin performance scripts with one: the first window of a game is about 10% slower than the same one later."
+    },
+    {
+      "version": 11,
+      "note": "Comparator 0.3.1 (set deps.comparator=0.3.1 in gradle.properties; publish it with publishToMavenLocal in the comparator project first): ModernFix and Ksyxis come along into every dev run, for faster starts. Remove either from deps.dev_mods if the mod lists it. Performance baselines stored before this need measuring again."
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+# The food slots: eating and drinking with the real use key, hearts, speed, sprinting, cake, sleeping, rotten flesh.
+# Hearts: 6 points to start with, plus each food's nutrition; a drink adds its own and 10% to everything.
+
+cmd time set 6000
+cmd weather clear
+cmd gamerule doDaylightCycle false
+cmd difficulty peaceful
+cmd gamemode survival @a
+cmd tp @a 0.5 -60 0.5 -90 0
+cmd give @a minecraft:stick
+cmd clear @a
+cmd setblock 0 -60 -2 minecraft:cake
+cmd setblock 2 -60 0 minecraft:air
+cmd setblock 3 -60 0 minecraft:air
+until still
+java no_screen
+java mod_loaded
+java config
+java grace 0
+
+# an empty stomach (rotten flesh empties it, also what an earlier run left)
+slot 1
+cmd item replace entity @p weapon.mainhand with minecraft:rotten_flesh 4
+wait 10
+java tooltip minecraft:rotten_flesh Empties_Your_Stomach
+hold use 200
+until java slots none within 190
+release use
+wait 10
+until java max_health 6 within 60
+java speed no
+java no_hunger
+shot empty
+
+# no food: no sprinting
+hold sprint 15
+hold forward 15
+wait 10
+java sprinting no
+wait 15
+
+java tooltip minecraft:cooked_beef 4_Hearts
+java tooltip minecraft:cooked_beef Regen
+java tooltip minecraft:cooked_beef 19_Minutes
+java tooltip minecraft:honey_bottle Refreshing!
+
+cmd item replace entity @p weapon.mainhand with minecraft:cooked_beef 4
+wait 10
+hold use 200
+until java slots cooked_beef within 190
+release use
+wait 10
+until java max_health 14 within 60
+check one_eaten execute if entity @p[nbt={Inventory:[{id:"minecraft:cooked_beef",Count:3b}]}]
+
+# the same food again: refused until it has nearly run out
+hold use 60
+wait 70
+check still_three execute if entity @p[nbt={Inventory:[{id:"minecraft:cooked_beef",Count:3b}]}]
+java set_ticks minecraft:cooked_beef 2000
+wait 5
+shot nearly_out
+hold use 200
+until java ticks more minecraft:cooked_beef 20000 within 190
+release use
+wait 10
+check two_left execute if entity @p[nbt={Inventory:[{id:"minecraft:cooked_beef",Count:2b}]}]
+java ticks more minecraft:cooked_beef 20000
+
+# food in the stomach: sprinting works
+cmd tp @a 0.5 -60 0.5 -90 0
+wait 5
+hold sprint 30
+hold forward 30
+until java sprinting yes within 15
+wait 8
+java sprinting yes
+wait 30
+cmd tp @a 0.5 -60 0.5 -90 0
+
+cmd item replace entity @p weapon.mainhand with minecraft:bread 4
+wait 10
+hold use 200
+until java slots bread,cooked_beef within 190
+release use
+wait 10
+java eat_cake
+until java slots bread,cake,cooked_beef within 100
+until java max_health 29 within 100
+java speed yes
+
+# all three slots are full: a fourth food is refused, a drink has its own slot
+cmd item replace entity @p weapon.mainhand with minecraft:baked_potato 4
+wait 10
+hold use 60
+wait 70
+java slots bread,cake,cooked_beef
+cmd item replace entity @p weapon.mainhand with minecraft:honey_bottle 1
+wait 10
+hold use 50
+wait 60
+java slots bread,cake,cooked_beef+honey_bottle
+java saved
+wait 5
+java slots bread,cake,cooked_beef+honey_bottle
+shot full
+java large_icons no
+wait 2
+shot small_icons
+java large_icons yes
+
+# a night in bed uses food up
+java ticks more minecraft:cooked_beef 20000
+cmd setblock 2 -60 0 minecraft:red_bed[part=foot,facing=east]
+cmd setblock 3 -60 0 minecraft:red_bed[part=head,facing=east]
+cmd gamerule doDaylightCycle true
+cmd time set 14000
+wait 20
+java bed
+until java morning within 300
+wait 5
+java ticks less minecraft:cooked_beef 14000
+java slots bread,cake,cooked_beef+honey_bottle
+
+cmd setblock 2 -60 0 minecraft:air
+# full health first: the maximum drops from 29 to 6 at once (1.16.5 showed a death screen)
+cmd effect give @a minecraft:instant_health 1 4
+cmd item replace entity @p weapon.mainhand with minecraft:rotten_flesh 4
+wait 10
+hold use 200
+until java slots none within 190
+release use
+wait 10
+until java max_health 6 within 60
+java no_screen
+shot emptied
+java grace 300
+cmd gamemode creative @a
+logged director_ran /\[playtest\] finished/
