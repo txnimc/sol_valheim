@@ -97,9 +97,10 @@ wait 70
 java slots bread,cake,cooked_beef
 cmd item replace entity @p weapon.mainhand with minecraft:honey_bottle 1
 wait 10
-hold use 50
-wait 60
-java slots bread,cake,cooked_beef+honey_bottle
+hold use 200
+until java slots bread,cake,cooked_beef+honey_bottle within 190
+release use
+wait 10
 java saved
 wait 5
 java slots bread,cake,cooked_beef+honey_bottle
