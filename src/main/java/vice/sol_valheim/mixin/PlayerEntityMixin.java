@@ -100,7 +100,7 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
         float maxhp = Math.min(40, (SOLValheim.Config.common.startingHealth * 2) + sol_valheim$food_data.getTotalFoodNutrition());
 
         Player player = (Player) (LivingEntity) this;
-        player.getFoodData().setSaturation(0);
+        ((FoodDataPlayerAccessor) player.getFoodData()).sol_valheim$setSaturation(0);
 
         player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(maxhp);
         //if (getHealth() > maxhp)

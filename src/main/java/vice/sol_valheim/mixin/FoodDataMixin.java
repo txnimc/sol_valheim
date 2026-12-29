@@ -6,6 +6,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -16,6 +17,9 @@ import vice.sol_valheim.accessors.PlayerEntityMixinDataAccessor;
 @Mixin(FoodData.class)
 public class FoodDataMixin implements FoodDataPlayerAccessor
 {
+    @Shadow
+    private float saturationLevel;
+
     @Unique
     private Player sol_valheim$player;
 
@@ -24,6 +28,9 @@ public class FoodDataMixin implements FoodDataPlayerAccessor
 
     @Override
     public void sol_valheim$setPlayer(Player player) { sol_valheim$player = player; }
+
+    @Override
+    public void sol_valheim$setSaturation(float saturation) { saturationLevel = saturation; }
 
     @Inject(at = @At("HEAD"), method = "eat(Lnet/minecraft/world/item/Item;Lnet/minecraft/world/item/ItemStack;)V")
     public void sol_valheim$onEatFood(Item item, ItemStack stack, CallbackInfo ci)
